@@ -1,0 +1,51 @@
+<header class="sticky top-0 z-30 bg-amazon-navy text-white">
+  <div class="mx-auto flex max-w-screen-2xl items-center gap-2 px-2 py-2 sm:gap-4 sm:px-4">
+    <!-- Logo -->
+    <a
+      href="#"
+      aria-label="CartApp — Ir al inicio"
+      class="flex items-center rounded border border-transparent px-2 py-1 hover:border-white"
+    >
+      <span class="text-2xl font-bold tracking-tight">
+        cart<span class="text-amazon-orange">app</span>
+      </span>
+    </a>
+
+    <!-- Cuenta + carrito -->
+    <div class="ml-auto flex items-center gap-3 md:ml-0">
+      <div class="hidden text-xs leading-tight sm:block">
+        <p class="text-gray-300">Hola, identifícate</p>
+        <p class="font-bold">Cuenta y listas</p>
+      </div>
+      <button
+        type="button"
+        [attr.aria-label]="'Carrito de compras, ' + cartCount() + ' artículos'"
+        class="relative flex items-center gap-1 rounded border border-transparent px-2 py-1 hover:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-orange"
+      >
+        <svg
+          class="h-7 w-7"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path
+            d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span
+          aria-hidden="true"
+          class="absolute -top-1 left-4 flex h-5 min-w-5 items-center justify-center rounded-full bg-amazon-orange px-1 text-xs font-bold text-black"
+        >
+          {{ cartCount() }}
+        </span>
+        <span class="hidden font-bold sm:inline">Carrito</span>
+      </button>
+    </div>
+  </div>
+</header>

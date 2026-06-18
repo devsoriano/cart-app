@@ -1,0 +1,35 @@
+<article
+  class="group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow duration-200 hover:shadow-lg"
+>
+  <!-- Imagen (placeholder: el modelo no tiene `image`) -->
+  <div
+    class="flex aspect-square items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-4"
+  >
+    <span class="select-none text-5xl font-bold text-amazon-blue/20" aria-hidden="true">
+      {{ product().name.charAt(0) }}
+    </span>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-1 p-3">
+    <h2 class="line-clamp-2 text-sm text-amazon-link hover:text-amazon-orange-dark sm:text-base">
+      <a href="#">{{ product().name }}</a>
+    </h2>
+
+    <app-star-rating [rating]="rating()" [reviews]="reviews()" />
+
+    <p class="line-clamp-2 text-xs text-gray-700">{{ product().description }}</p>
+
+    <p class="mt-auto pt-2 text-lg font-bold text-amazon-price">
+      {{ product().price | currency: 'USD' }}
+    </p>
+
+    <button
+      type="button"
+      [attr.aria-label]="'Agregar al carrito: ' + product().name"
+      class="mt-2 rounded-full bg-amazon-yellow px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-amazon-yellow-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy"
+      (click)="onAdd()"
+    >
+      Agregar al carrito
+    </button>
+  </div>
+</article>

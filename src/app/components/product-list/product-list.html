@@ -1,0 +1,18 @@
+<section aria-labelledby="products-heading">
+  <div class="mb-4 flex items-baseline justify-between">
+    <h1 id="products-heading" class="text-lg font-bold sm:text-xl">Carro de compras</h1>
+    <p class="text-sm text-gray-700">{{ products().length }} resultados</p>
+  </div>
+
+  @if (products().length) {
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+      @for (product of products(); track product.id) {
+        <li>
+          <app-product-card [product]="product" (addToCart)="addToCart.emit($event)" />
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="py-12 text-center text-gray-700">No hay productos disponibles.</p>
+  }
+</section>
