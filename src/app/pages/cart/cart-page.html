@@ -58,7 +58,7 @@
                         ? 'Eliminar ' + item.product.name
                         : 'Disminuir cantidad de ' + item.product.name
                     "
-                    class="flex h-8 w-8 items-center justify-center rounded-full text-amazon-link hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy"
+                    class="flex h-8 w-8 items-center justify-center rounded-full text-amazon-link hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy cursor-pointer"
                   >
                     @if (item.quantity === 1) {
                       <svg
@@ -86,7 +86,7 @@
                     type="button"
                     (click)="increment(item)"
                     [attr.aria-label]="'Aumentar cantidad de ' + item.product.name"
-                    class="flex h-8 w-8 items-center justify-center rounded-full text-amazon-link hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy"
+                    class="flex h-8 w-8 items-center justify-center rounded-full text-amazon-link hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy cursor-pointer"
                   >
                     <span class="text-lg leading-none" aria-hidden="true">+</span>
                   </button>
@@ -97,7 +97,7 @@
                 <button
                   type="button"
                   (click)="remove(item)"
-                  class="text-xs text-amazon-link hover:text-amazon-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy"
+                  class="text-xs text-amazon-link hover:text-amazon-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy cursor-pointer"
                 >
                   Eliminar
                 </button>
@@ -120,7 +120,7 @@
         <button
           type="button"
           (click)="checkout()"
-          class="mt-3 w-full rounded-full bg-amazon-yellow px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-amazon-yellow-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy"
+          class="mt-3 w-full rounded-full bg-amazon-yellow px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-amazon-yellow-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy cursor-pointer"
         >
           Confirmar compra
         </button>
