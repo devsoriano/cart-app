@@ -1,3 +1,36 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────
+ *  DESIGN TOKENS (pivote único de estilos) — Tailwind v4 `@theme`
+ *  Cualquier color/breakpoint vive aquí y genera utilidades automáticamente
+ *  (ej. `--color-amazon-orange` → `bg-amazon-orange`, `text-amazon-orange`).
+ *  Guía de buenas prácticas: NO hardcodear hex en componentes, usar tokens.
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+@theme {
+  /* Paleta inspirada en Amazon */
+  --color-amazon-navy: #131921; /* barra superior */
+  --color-amazon-blue: #232f3e; /* barra secundaria */
+  --color-amazon-orange: #ff9900; /* acento / búsqueda */
+  --color-amazon-orange-dark: #e88a00; /* hover de acento */
+  --color-amazon-yellow: #ffd814; /* botón comprar */
+  --color-amazon-yellow-hover: #f7ca00; /* hover botón comprar */
+  --color-amazon-link: #007185; /* enlaces (teal) */
+  --color-amazon-price: #b12704; /* precio destacado (rojo) */
+  --color-amazon-bg: #eaeded; /* fondo de página */
+  --color-amazon-text: #0f1111; /* texto principal */
+
+  /*
+   * Breakpoints estándar (móvil → desktop). Coinciden con los defaults de
+   * Tailwind y se declaran explícitos como guía de QA responsivo:
+   *   sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536
+   */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}

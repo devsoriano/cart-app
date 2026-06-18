@@ -1,0 +1,132 @@
+<div class="min-h-screen bg-amazon-bg text-amazon-text">
+  <!-- ───────────────── Barra de navegación superior ───────────────── -->
+  <header class="sticky top-0 z-30 bg-amazon-navy text-white">
+    <div class="mx-auto flex max-w-screen-2xl items-center gap-2 px-2 py-2 sm:gap-4 sm:px-4">
+      <!-- Logo -->
+      <a
+        href="#"
+        aria-label="CartApp — Ir al inicio"
+        class="flex items-center rounded border border-transparent px-2 py-1 hover:border-white"
+      >
+        <span class="text-2xl font-bold tracking-tight">
+          cart<span class="text-amazon-orange">app</span>
+        </span>
+      </a>
+
+      <!-- Cuenta + carrito -->
+      <div class="ml-auto flex items-center gap-3 md:ml-0">
+        <div class="hidden text-xs leading-tight sm:block">
+          <p class="text-gray-300">Hola, identifícate</p>
+          <p class="font-bold">Cuenta y listas</p>
+        </div>
+        <button
+          type="button"
+          aria-label="Carrito de compras"
+          class="relative flex items-center gap-1 rounded border border-transparent px-2 py-1 hover:border-white"
+        >
+          <svg
+            class="h-7 w-7"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path
+              d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span
+            class="absolute -top-1 left-4 flex h-5 min-w-5 items-center justify-center rounded-full bg-amazon-orange px-1 text-xs font-bold text-black"
+          >
+            0
+          </span>
+          <span class="hidden font-bold sm:inline">Carrito</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────────────────── Contenido ───────────────────────── -->
+  <main class="mx-auto max-w-screen-2xl px-2 py-4 sm:px-4">
+    <section aria-labelledby="products-heading">
+      @if (products.length) {
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+          @for (product of products; track product.id) {
+            <li
+              class="group flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow duration-200 hover:shadow-lg"
+            >
+              <!-- Imagen (placeholder: el modelo no tiene `image`) -->
+              <div
+                class="flex aspect-square items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-4"
+              >
+                <span class="select-none text-5xl font-bold text-amazon-blue/20" aria-hidden="true">
+                  {{ product.name.charAt(0) }}
+                </span>
+              </div>
+
+              <div class="flex flex-1 flex-col gap-1 p-3">
+                <h2
+                  class="line-clamp-2 text-sm text-amazon-link hover:text-amazon-orange-dark sm:text-base"
+                >
+                  <a href="#">{{ product.name }}</a>
+                </h2>
+
+                <!-- Valoración de muestra -->
+                <div
+                  class="flex items-center gap-1"
+                  role="img"
+                  [attr.aria-label]="
+                    sampleRating(product.id).toFixed(1) +
+                    ' de 5 estrellas, ' +
+                    sampleReviews(product.id) +
+                    ' reseñas'
+                  "
+                >
+                  <span class="flex" aria-hidden="true">
+                    @for (s of starScale; track s) {
+                      <svg
+                        class="h-4 w-4"
+                        [class.text-amazon-orange]="s <= filledStars(product.id)"
+                        [class.text-gray-300]="s > filledStars(product.id)"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 15l-5.2 2.6 1-5.8L1.5 7.7l5.9-.9z"
+                        />
+                      </svg>
+                    }
+                  </span>
+                  <span class="text-xs text-amazon-link" aria-hidden="true">{{
+                    sampleReviews(product.id)
+                  }}</span>
+                </div>
+
+                <p class="line-clamp-2 text-xs text-gray-700">{{ product.description }}</p>
+
+                <p class="mt-auto pt-2 text-lg font-bold text-amazon-price">
+                  {{ product.price | currency: 'USD' }}
+                </p>
+
+                <button
+                  type="button"
+                  [attr.aria-label]="'Agregar al carrito: ' + product.name"
+                  class="mt-2 rounded-full bg-amazon-yellow px-3 py-1.5 text-sm font-medium text-black transition-colors hover:bg-amazon-yellow-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amazon-navy"
+                >
+                  Agregar al carrito
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="py-12 text-center text-gray-700">No hay productos disponibles.</p>
+      }
+    </section>
+  </main>
+</div>

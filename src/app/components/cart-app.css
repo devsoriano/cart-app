@@ -1,0 +1,31 @@
+/*
+ * Estilos scoped del componente. Los design tokens viven en styles.css (@theme).
+ * Aquí solo van detalles propios de esta vista que no aportan utilidades Tailwind.
+ */
+:host {
+  display: block;
+}
+
+/* Elevación sutil de la tarjeta al hacer hover (refuerza el hover de Tailwind). */
+.group:hover {
+  transform: translateY(-2px);
+}
+
+.group {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+/* Respeta la preferencia de movimiento reducido del usuario. */
+@media (prefers-reduced-motion: reduce) {
+  :host * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .group,
+  .group:hover {
+    transform: none;
+  }
+}

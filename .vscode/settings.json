@@ -1,0 +1,18 @@
+{
+  // Desactiva el autocompletado inline por IA (fantasma de texto gris)
+  "editor.inlineSuggest.enabled": false,
+
+  // GitHub Copilot: desactivar sugerencias inline en todos los lenguajes
+  "github.copilot.enable": {
+    "*": false,
+    "plaintext": false,
+    "markdown": false,
+    "scminput": false
+  },
+  "github.copilot.inlineSuggest.enable": false,
+  "github.copilot.nextEditSuggestions.enabled": false,
+
+  // VS Code Copilot/Chat: sin completados de IA en el editor
+  "editor.suggest.preview": false,
+  "editor.inlineSuggest.suppressSuggestions": true
+}
