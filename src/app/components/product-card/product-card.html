@@ -1,13 +1,9 @@
 <article
   class="group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow duration-200 hover:shadow-lg"
 >
-  <!-- Imagen (placeholder: el modelo no tiene `image`) -->
-  <div
-    class="flex aspect-square items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-4"
-  >
-    <span class="select-none text-5xl font-bold text-amazon-blue/20" aria-hidden="true">
-      {{ product().name.charAt(0) }}
-    </span>
+  <!-- Imagen (placeholder reutilizable) -->
+  <div class="aspect-square">
+    <app-product-thumb [name]="product().name" />
   </div>
 
   <div class="flex flex-1 flex-col gap-1 p-3">

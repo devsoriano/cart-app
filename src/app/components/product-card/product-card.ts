@@ -3,10 +3,11 @@ import { CurrencyPipe } from '@angular/common';
 import { ProductModel } from '../../models/product.model';
 import { sampleRating, sampleReviews } from '../../utils/sample-rating';
 import { StarRating } from '../star-rating/star-rating';
+import { ProductThumb } from '../product-thumb/product-thumb';
 
 @Component({
   selector: 'app-product-card',
-  imports: [CurrencyPipe, StarRating],
+  imports: [CurrencyPipe, StarRating, ProductThumb],
   templateUrl: './product-card.html',
   styleUrl: './product-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

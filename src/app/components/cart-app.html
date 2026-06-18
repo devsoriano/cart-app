@@ -2,6 +2,6 @@
   <app-navbar [cartCount]="cartCount()" />
 
   <main class="mx-auto max-w-screen-2xl px-2 py-4 sm:px-4">
-    <app-product-list [products]="products()" (addToCart)="onAddToCart($event)" />
+    <router-outlet />
   </main>
 </div>

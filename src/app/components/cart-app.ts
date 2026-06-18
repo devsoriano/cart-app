@@ -1,22 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ProductModel } from '../models/product.model';
-import { ProductService } from '../services/product.service';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { Navbar } from './navbar/navbar';
-import { ProductList } from './product-list/product-list';
+import { CartService } from '../services/cart.service';
 
 @Component({
   selector: 'cart-app',
-  imports: [Navbar, ProductList],
+  imports: [Navbar, RouterOutlet],
   templateUrl: './cart-app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartApp {
-  private readonly service = inject(ProductService);
+  private readonly cart = inject(CartService);
 
-  readonly products = signal<ProductModel[]>(this.service.findAll());
-  readonly cartCount = signal(0);
-
-  onAddToCart(_product: ProductModel): void {
-    this.cartCount.update((count) => count + 1);
-  }
+  /** Conteo del carrito para el badge del navbar. */
+  readonly cartCount = this.cart.count;
 }
