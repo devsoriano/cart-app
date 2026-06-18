@@ -1,5 +1,5 @@
 <div class="min-h-screen bg-amazon-bg text-amazon-text">
-  <app-navbar [cartCount]="cartCount()" />
+  <app-navbar [cartCount]="(cartCount$ | async) ?? 0" />
 
   <main class="mx-auto max-w-screen-2xl px-2 py-4 sm:px-4">
     <router-outlet />

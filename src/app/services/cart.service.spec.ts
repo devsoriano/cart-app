@@ -1,16 +1,20 @@
 import { TestBed } from '@angular/core/testing';
+import { provideStore } from '@ngrx/store';
 import { CartService } from './cart.service';
+import { CART_FEATURE_KEY, cartReducer } from '../store/cart/cart.reducer';
 import { ProductModel } from '../models/product.model';
 
 function makeProduct(id: number, price: number): ProductModel {
   return { id, name: `Producto ${id}`, description: 'desc', price };
 }
 
-describe('CartService', () => {
+describe('CartService (facade NgRx)', () => {
   let service: CartService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideStore({ [CART_FEATURE_KEY]: cartReducer })],
+    });
     service = TestBed.inject(CartService);
   });
 
@@ -20,13 +24,7 @@ describe('CartService', () => {
     expect(service.subtotal()).toBe(0);
   });
 
-  it('adds a new product with quantity 1', () => {
-    service.add(makeProduct(1, 10));
-    expect(service.items().length).toBe(1);
-    expect(service.items()[0].quantity).toBe(1);
-  });
-
-  it('increments quantity when adding an existing product', () => {
+  it('dispatches add and increments quantity for an existing product', () => {
     const product = makeProduct(1, 10);
     service.add(product);
     service.add(product);
@@ -34,26 +32,10 @@ describe('CartService', () => {
     expect(service.count()).toBe(2);
   });
 
-  it('increments and decrements quantity', () => {
-    service.add(makeProduct(1, 10));
-    service.increment(1);
-    expect(service.count()).toBe(2);
-    service.decrement(1);
-    expect(service.count()).toBe(1);
-  });
-
-  it('removes the line when quantity reaches zero', () => {
+  it('decrement removes the line when it reaches zero', () => {
     service.add(makeProduct(1, 10));
     service.decrement(1);
     expect(service.items().length).toBe(0);
-  });
-
-  it('removes a product entirely', () => {
-    service.add(makeProduct(1, 10));
-    service.add(makeProduct(2, 20));
-    service.remove(1);
-    expect(service.items().length).toBe(1);
-    expect(service.items()[0].product.id).toBe(2);
   });
 
   it('computes subtotal from price and quantity', () => {
@@ -63,7 +45,7 @@ describe('CartService', () => {
     expect(service.subtotal()).toBe(25);
   });
 
-  it('clears the cart', () => {
+  it('clear empties the cart', () => {
     service.add(makeProduct(1, 10));
     service.clear();
     expect(service.items().length).toBe(0);

@@ -1,66 +1,58 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { ProductModel } from '../models/product.model';
-import { CartItem } from '../models/cart-item.model';
+import { CartActions } from '../store/cart/cart.actions';
+import {
+  selectCartCount,
+  selectCartItems,
+  selectCartSubtotal,
+} from '../store/cart/cart.selectors';
 
 /**
- * Fuente única del estado del carrito (signals). Todas las mutaciones son
- * inmutables: se devuelven arrays/objetos nuevos en cada actualización.
+ * Facade del carrito sobre el store de NgRx.
+ *
+ * Expone el estado en dos formas para que los componentes elijan el paradigma:
+ *   - Observables (RxJS): items$, count$, subtotal$  → ideales con `async` pipe.
+ *   - Signals (interop):  items, count, subtotal      → ideales con OnPush.
+ *
+ * Las acciones se emiten vía `store.dispatch(...)` (dispatchers).
  */
 @Injectable({ providedIn: 'root' })
 export class CartService {
-  private readonly _items = signal<CartItem[]>([]);
+  private readonly store = inject(Store);
 
-  /** Líneas del carrito (solo lectura). */
-  readonly items = this._items.asReadonly();
+  // --- Observables (RxJS) ---
+  readonly items$ = this.store.select(selectCartItems);
+  readonly count$ = this.store.select(selectCartCount);
+  readonly subtotal$ = this.store.select(selectCartSubtotal);
 
-  /** Nº total de unidades (suma de cantidades). */
-  readonly count = computed(() => this._items().reduce((total, item) => total + item.quantity, 0));
+  // --- Signals (interop con templates OnPush) ---
+  readonly items = this.store.selectSignal(selectCartItems);
+  readonly count = this.store.selectSignal(selectCartCount);
+  readonly subtotal = this.store.selectSignal(selectCartSubtotal);
 
-  /** Importe total del carrito. */
-  readonly subtotal = computed(() =>
-    this._items().reduce((total, item) => total + item.product.price * item.quantity, 0),
-  );
-
-  /** Agrega un producto; si ya existe, incrementa su cantidad. */
+  // --- Dispatchers ---
   add(product: ProductModel): void {
-    this._items.update((items) => {
-      const exists = items.some((item) => item.product.id === product.id);
-      if (exists) {
-        return items.map((item) =>
-          item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
-        );
-      }
-      return [...items, { product, quantity: 1 }];
-    });
+    this.store.dispatch(CartActions.addProduct({ product }));
   }
 
-  /** Suma una unidad a un producto del carrito. */
   increment(productId: number): void {
-    this._items.update((items) =>
-      items.map((item) =>
-        item.product.id === productId ? { ...item, quantity: item.quantity + 1 } : item,
-      ),
-    );
+    this.store.dispatch(CartActions.incrementItem({ productId }));
   }
 
-  /** Resta una unidad; si la cantidad llega a 0, elimina la línea. */
   decrement(productId: number): void {
-    this._items.update((items) =>
-      items
-        .map((item) =>
-          item.product.id === productId ? { ...item, quantity: item.quantity - 1 } : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
+    this.store.dispatch(CartActions.decrementItem({ productId }));
   }
 
-  /** Elimina por completo una línea del carrito. */
   remove(productId: number): void {
-    this._items.update((items) => items.filter((item) => item.product.id !== productId));
+    this.store.dispatch(CartActions.removeItem({ productId }));
   }
 
-  /** Vacía el carrito. */
   clear(): void {
-    this._items.set([]);
+    this.store.dispatch(CartActions.clearCart());
+  }
+
+  checkout(): void {
+    this.store.dispatch(CartActions.checkout());
   }
 }

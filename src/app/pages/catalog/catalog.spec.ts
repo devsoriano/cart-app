@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideStore } from '@ngrx/store';
 import { Catalog } from './catalog';
+import { CART_FEATURE_KEY, cartReducer } from '../../store/cart/cart.reducer';
 
 describe('Catalog', () => {
   let component: Catalog;
@@ -8,6 +10,7 @@ describe('Catalog', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Catalog],
+      providers: [provideStore({ [CART_FEATURE_KEY]: cartReducer })],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Catalog);

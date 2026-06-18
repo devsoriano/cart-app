@@ -33,9 +33,10 @@ export class CartPage {
     this.cart.remove(item.product.id);
   }
 
-  /** Checkout dummy: marca la compra como confirmada y vacía el carrito. */
+  /** Checkout dummy: marca la compra como confirmada y despacha la acción
+   *  Checkout (el efecto checkout$ vacía el carrito y persiste la sesión). */
   checkout(): void {
     this.confirmed.set(true);
-    this.cart.clear();
+    this.cart.checkout();
   }
 }
