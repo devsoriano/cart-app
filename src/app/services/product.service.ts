@@ -1,11 +1,9 @@
-import { Service } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ProductModel } from '../models/product.model';
 import { productsData } from '../data/products.data';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class ProductService {
-  constructor() {}
-
   findAll(): ProductModel[] {
     return productsData;
   }

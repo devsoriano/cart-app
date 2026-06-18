@@ -6,13 +6,20 @@ checkout *dummy*. Construida con **Angular 22** (standalone components + **signa
 **NgRx (Redux)** para la gestión de estado del carrito con **persistencia de sesión**, y
 **Tailwind CSS v4**.
 
-> Este README está escrito como **documentación de traspaso / preparación de entrevista**:
-> explica a detalle la arquitectura, los flujos de información, componentes, servicios,
-> store NgRx, modelos y rutas, de modo que un programador SR pueda **retomar el proyecto** o
-> **explicarlo en una entrevista** sin leer todo el código.
+> Este README es **documentación de traspaso y de repaso técnico**: explica la arquitectura, los
+> flujos de información, componentes, servicios, store NgRx, modelos y rutas. Sirve tanto para
+> **retomar el proyecto** como para **repasar conceptos de Angular/NgRx**. Cada sección indica su
+> nivel de profundidad; no necesitas leerlo entero para empezar.
 
-Para una versión extendida en Word (con las mismas capturas) ver
-[`docs/flujo-carrito-de-compras.docx`](docs/flujo-carrito-de-compras.docx).
+## Cómo leer esto según tu nivel
+
+- **JR / primer contacto:** §2 (Arranque) → §3 (Capturas) → §12 (Flujo del carrito). Con eso corres
+  la app y entiendes **qué hace**. ¿Te topas con un término nuevo (facade, reducer, hidratar…)?
+  Consulta el §19 (Glosario rápido).
+- **Mid:** suma §4 (Arquitectura), §8 (Servicios/Facade) y §10 (Componentes) para ver **cómo se
+  conecta** todo.
+- **SR / repaso técnico:** §9 (NgRx), §13 ("en vivo"), §14 (Persistencia) y §16 (Decisiones)
+  concentran el **por qué**. Comprueba tu dominio con la §17 (Autoevaluación).
 
 ---
 
@@ -34,8 +41,9 @@ Para una versión extendida en Word (con las mismas capturas) ver
 14. [Persistencia de sesión y el tema del router](#14-persistencia-de-sesión-y-el-tema-del-router)
 15. [Pruebas](#15-pruebas)
 16. [Convenciones y decisiones de diseño](#16-convenciones-y-decisiones-de-diseño)
-17. [Preguntas de entrevista (Q&A)](#17-preguntas-de-entrevista-qa)
-18. [Roadmap / pendientes](#18-roadmap--pendientes)
+17. [Autoevaluación (preguntas sin respuestas)](#17-autoevaluación-preguntas-sin-respuestas)
+18. [Roadmap y deuda técnica](#18-roadmap-y-deuda-técnica)
+19. [Glosario rápido](#19-glosario-rápido)
 
 ---
 
@@ -61,19 +69,38 @@ Para una versión extendida en Word (con las mismas capturas) ver
 
 ## 2. Arranque rápido
 
+**Prerequisitos:** Node **≥ 20.19** (recomendado 22.x LTS) y **npm 11.x** (el repo declara
+`"packageManager": "npm@11.12.1"` en [`package.json`](package.json)). Angular 22 + TypeScript 6 no
+arrancan en Node 18.
+
 ```bash
 npm install --legacy-peer-deps   # requerido por el peer de NgRx (ver §1)
 npm start                        # = ng serve  → http://localhost:4200/
 npm run build                    # build de producción en dist/
-npm test                         # pruebas unitarias (Vitest)
+npm test                         # pruebas unitarias (Vitest, headless)
 ```
 
 Rutas disponibles: `/` (catálogo) y `/cart` (carrito). El estado del carrito se **persiste en
 `localStorage`**, así que sobrevive a recargas (F5).
 
+> **Formato:** no hay script `lint` configurado todavía (no existe `npm run lint`). Para formatear
+> se usa Prettier (`.prettierrc` en la raíz): `npx prettier --write .`.
+
+### Troubleshooting de `--legacy-peer-deps`
+
+- `npm install` **sin** el flag falla con `ERESOLVE` por el peer de NgRx (`@angular ^21` vs Angular
+  22 del proyecto, ver §1).
+- **Cualquier `npm install <paquete>` futuro también necesita el flag**, o romperá el árbol de deps.
+- Para no depender de la memoria, puedes fijarlo en un `.npmrc` en la raíz: `legacy-peer-deps=true`.
+  Así `npm install` se vuelve idempotente sin escribir el flag cada vez.
+- Si el árbol queda inconsistente: borra `node_modules` y `package-lock.json` y reinstala con el flag.
+
 ---
 
 ## 3. Capturas
+
+El usuario navega el catálogo, agrega productos, ajusta su carrito y confirma una compra de
+demostración.
 
 | Catálogo (`/`) | Carrito (`/cart`) | Checkout (dummy) |
 |---|---|---|
@@ -143,12 +170,12 @@ persisten cada cambio en `localStorage` (sin tocar el reducer).
 
 ```
 src/app/
-├── app.ts / app.html              # bootstrap root (app-root)
+├── app.ts / app.html              # root de bootstrap (selector 'app-root'); solo renderiza <cart-app>
 ├── app.config.ts                  # provideRouter + provideStore + provideEffects + devtools
 ├── app.routes.ts                  # rutas '/' y '/cart'
 │
 ├── components/
-│   ├── cart-app.ts / .html        # SHELL: navbar + <router-outlet>, badge con count$ | async
+│   ├── cart-app.ts / .html        # SHELL (selector 'cart-app'): navbar + <router-outlet>, badge con count$ | async
 │   ├── navbar/                     # dumb: logo, badge, routerLink
 │   ├── product-list/               # dumb: grilla, reemite addToCart
 │   ├── product-card/               # dumb: tarjeta, origina addToCart
@@ -181,6 +208,11 @@ src/app/
 
 Organización **por característica**, una pieza por archivo (convención Angular CLI, prefijo `app`).
 
+> **Dos raíces, no una.** `App` (`app.ts`, selector `app-root`) es el componente que arranca con el
+> bootstrap y su única misión es montar `<cart-app>`. `CartApp` (`components/cart-app.ts`, selector
+> `cart-app`) es el **shell** real: navbar persistente + `<router-outlet>`. Esta separación deja el
+> root de bootstrap trivial y concentra el layout en el shell.
+
 ---
 
 ## 6. Sistema de diseño (Tailwind v4 `@theme`)
@@ -212,7 +244,11 @@ En Tailwind v4 **no hay `tailwind.config.js`**: los design tokens viven en CSS d
 ## 7. Modelos de datos
 
 ### `ProductModel` — [`models/product.model.ts`](src/app/models/product.model.ts)
-Producto del catálogo: `id`, `name`, `description`, `price`.
+Producto del catálogo: `id`, `name`, `description`, `price`. Hoy está declarado como **`class`** con
+valores por defecto (no como `interface`). Implicación práctica: los items que vienen de
+`localStorage` (`JSON.parse`) son **objetos planos**, nunca instancias de `ProductModel` — funciona
+porque nada usa `instanceof`. Normalizarlo a `interface` (coherente con `CartItem`) está en la deuda
+técnica del §18.
 
 ### `CartItem` — [`models/cart-item.model.ts`](src/app/models/cart-item.model.ts)
 Línea del carrito: asocia un producto con su cantidad. Es una **interface** (forma de datos pura).
@@ -548,6 +584,17 @@ Como todo lee del mismo store, un `dispatch` se propaga a catálogo, navbar y ca
 - Por eso la navegación interna usa `routerLink` y **nunca** `window.location` (forzaría recarga;
   aun así el estado se recuperaría desde `localStorage`, pero perderíamos la fluidez SPA).
 
+**Límites e implicaciones de `localStorage`** (a tener en cuenta al evolucionar):
+- Cupo ~5 MB por origen y **datos no cifrados** → no guardar nada sensible (hoy solo líneas de
+  carrito, ok).
+- En modo incógnito o con `localStorage` deshabilitado, [`CartStorageService`](src/app/services/cart-storage.service.ts)
+  degrada con gracia (es SSR-safe y valida el esquema al leer); el carrito simplemente no persiste.
+- **Migración de esquema (`cartapp.cart.v1` → v2):** al cambiar la forma de los datos, leer la clave
+  v1, transformar y escribir la v2; mantener la versión en la clave evita romper carritos guardados.
+- La persistencia asume que el reducer **siempre devuelve arrays nuevos**: `save$` compara por
+  referencia (`distinctUntilChanged`). Si alguien introduce una mutación en sitio, la escritura se
+  rompería en silencio (ver §13).
+
 ---
 
 ## 15. Pruebas
@@ -558,13 +605,20 @@ prueban efectos).
 
 | Spec | Qué valida |
 |------|------------|
-| `store/cart/cart.reducer.spec.ts` | Reducer puro: add/increment/decrement (auto-eliminar en 0), remove, clear, cartLoaded |
-| `services/cart-storage.service.spec.ts` | Persistencia: round-trip, descarte de datos corruptos, JSON inválido |
-| `services/cart.service.spec.ts` | Facade: dispatch → selectores (count/subtotal) |
-| `pages/cart/cart-page.spec.ts` | Estado vacío + checkout (con effects) limpia el carrito |
-| `pages/catalog/catalog.spec.ts` | Creación + carga de productos |
-| `components/cart-app.spec.ts` | Shell se crea (con `provideRouter` + `provideStore`) |
-| `app.spec.ts` | Render del shell de navegación |
+| [`store/cart/cart.reducer.spec.ts`](src/app/store/cart/cart.reducer.spec.ts) | Reducer puro: estado inicial, `addProduct` (alta nueva + incremento si ya existe), `decrementItem` (auto-eliminar en 0), `removeItem`, `clearCart`, `cartLoaded` |
+| [`services/cart-storage.service.spec.ts`](src/app/services/cart-storage.service.spec.ts) | Persistencia: round-trip, descarte de datos corruptos, JSON inválido |
+| [`services/cart.service.spec.ts`](src/app/services/cart.service.spec.ts) | Facade: dispatch → selectores (count/subtotal), decrement a 0, clear |
+| [`services/product.service.spec.ts`](src/app/services/product.service.spec.ts) | Servicio de catálogo: se crea correctamente (smoke test) |
+| [`pages/cart/cart-page.spec.ts`](src/app/pages/cart/cart-page.spec.ts) | Estado vacío + checkout (con effects) limpia el carrito |
+| [`pages/catalog/catalog.spec.ts`](src/app/pages/catalog/catalog.spec.ts) | Creación + carga de productos desde el servicio |
+| [`components/cart-app.spec.ts`](src/app/components/cart-app.spec.ts) | Shell se crea (con `provideRouter` + `provideStore`) |
+| [`app.spec.ts`](src/app/app.spec.ts) | Render del shell de navegación |
+
+> **Huecos de cobertura conocidos:** los effects `save$` y `load$` **no tienen tests** propios (la
+> persistencia se prueba a nivel de `CartStorageService`, no del effect); tampoco se cubre la rama
+> SSR (`isPlatformBrowser === false`), porque los tests corren en jsdom. `incrementItem` se ejercita
+> indirectamente vía `addProduct`, pero no hay un test del action `incrementItem` aislado. Cerrar
+> estos huecos está en el §18.
 
 ```bash
 npm test    # ng test
@@ -584,65 +638,114 @@ npm test    # ng test
 
 ---
 
-## 17. Preguntas de entrevista (Q&A)
+## 17. Autoevaluación (preguntas sin respuestas)
 
-**P: ¿Por qué NgRx si el carrito ya funcionaba con signals?**
-R: NgRx aporta un flujo unidireccional auditable (acciones tipadas), DevTools/time-travel,
-selectores memorizados, y effects para side effects (persistencia). Escala mejor cuando crecen
-las features de estado y varios componentes comparten/derivan el mismo estado.
+Si puedes responder esto sin volver al código, dominas la app. **No hay respuestas aquí a
+propósito**: las pistas están repartidas en las secciones citadas entre paréntesis. Úsalo como
+repaso o checklist de comprensión.
 
-**P: ¿Qué es el patrón Facade y por qué se usó?**
-R: `CartService` es la única superficie pública del store. Los componentes no importan `Store`,
-acciones ni selectores; solo llaman métodos del facade. Desacopla la UI de NgRx (se podría
-cambiar la implementación sin tocar componentes) y simplifica los tests.
+### Estado y NgRx
 
-**P: ¿Dónde vive el estado y cómo se modifica?**
-R: En el store NgRx (feature `'cart'`). Se modifica **solo** despachando acciones que pasa el
-reducer puro; nunca se muta el estado directamente.
+1. ¿Por qué elegir NgRx sobre un servicio con signals para este carrito, y a partir de qué punto de complejidad se justifica? (§9, §16)
+2. ¿Dónde vive el estado y cuál es la **única** forma de modificarlo? (§9)
+3. ¿Qué garantiza que el reducer sea puro e inmutable, y qué síntoma observarías si se mutara el estado en sitio? (§9.2, §13)
+4. ¿Cómo funciona la memoización de un `createSelector` y cuándo se invalida la caché? (§9.3)
+5. ¿Por qué `selectCartCount` y `selectCartSubtotal` se derivan de `selectCartItems` en vez de leer el estado completo? (§9.3)
 
-**P: ¿Cómo se actualiza el contador "en vivo"?**
-R: `selectCartCount` (selector memorizado) alimenta `count$`/`count`; el shell lo consume con
-`async` pipe y lo pasa al navbar. Al despachar `addProduct`, el reducer cambia el estado, el
-selector recalcula y el badge se repinta. Todo con `OnPush`, sin `detectChanges()`.
+### Effects y side effects
 
-**P: ¿Para qué sirven los effects aquí?**
-R: Para los side effects: `save$` persiste el carrito en `localStorage` en cada cambio de estado,
-`load$` lo rehidrata al arrancar (`ROOT_EFFECTS_INIT`) y `checkout$` traduce el checkout en
-vaciar el carrito. El reducer se mantiene puro.
+1. ¿Por qué `save$` observa `store.select(selectCartItems)` en lugar de escuchar acciones concretas? ¿Qué se gana y qué se pierde? (§9.4)
+2. ¿Qué pasaría si quitaras `skip(1)`? ¿Y si quitaras `distinctUntilChanged()`? (§9.4)
+3. ¿Qué significa `{ dispatch: false }` y qué error ocurre si lo omites en un effect que no retorna acción? (§9.4)
+4. ¿Por qué `checkout$` traduce `Checkout` en `clearCart` en vez de vaciar el estado dentro de un reducer de checkout? (§9.4)
+5. ¿Qué es `ROOT_EFFECTS_INIT` y por qué es el lugar correcto para hidratar la sesión? (§9.4, §14)
 
-**P: ¿Cómo sobrevive el carrito a una recarga (F5)?**
-R: `save$` escribe en `localStorage` y `load$` lee al iniciar. La clave está versionada
-(`cartapp.cart.v1`) y los datos se validan al leer (se descartan líneas corruptas).
+### Facade y arquitectura
 
-**P: ¿`withLatestFrom` o persistir por estado?**
-R: Se eligió persistir observando el **estado** (`store.select(selectCartItems)` + `skip(1)` +
-`distinctUntilChanged`) en vez de por acción. Evita acoplarse a la lista de acciones y elimina
-escrituras redundantes (recomendación del arquitecto).
+1. ¿Qué problema concreto resuelve el patrón Facade y qué podrías intercambiar sin tocar componentes? (§4, §8)
+2. ¿Por qué el facade expone el estado como signals **y** observables a la vez, y cuándo usarías cada uno? (§8, §10)
+3. ¿Cuál es la "regla de oro" sobre quién puede importar `Store`, acciones o selectores? (§4)
 
-**P: ¿Signals o RxJS con NgRx?**
-R: Ambos: `store.selectSignal` (signals, ideal con OnPush) y `store.select` (observables, ideal
-con `async`). En esta app conviven a propósito sobre la misma fuente de verdad.
+### Detección de cambios y reactividad
 
-**P: ¿Por qué `--legacy-peer-deps`?**
-R: NgRx 21 declara peer Angular `^21` y el proyecto usa Angular 22; el flag salta esa
-restricción. NgRx 21 funciona en runtime con Angular 22 (APIs estables).
+1. ¿Por qué la UI se actualiza "en vivo" con `OnPush` sin llamar `detectChanges()`? (§13)
+2. ¿Qué exige el `@for` con `track product.id` y qué ocurre con el DOM si el `track` es incorrecto? (§10.2)
 
-**P: ¿Cómo escalarías el estado a más features?**
-R: `provideState`/`provideEffects` por feature lazy-loaded en sus rutas, un `CartStorageService`
-genérico o meta-reducer para persistencia transversal, y acciones `Checkout Success/Failure` para
-un checkout real con manejo de errores.
+### Persistencia y SSR
+
+1. ¿Cómo sobrevive el carrito a un F5 y por qué `routerLink` no pierde el estado pero `window.location` sí? (§14)
+2. ¿Por qué la clave de `localStorage` está versionada (`cartapp.cart.v1`) y cómo harías una migración v1→v2? (§8, §14)
+3. ¿Qué significa "SSR-safe" aquí y qué previene el `isPlatformBrowser`? (§8, §14)
+4. Los items rehidratados son objetos planos, no instancias de `ProductModel`: ¿en qué casos esto rompería algo? (§7)
+
+### Testing / QA
+
+1. ¿Cómo pruebas un **reducer puro** sin montar `TestBed` ni el store completo? (§15)
+2. ¿Cómo verificas que un reducer respeta la **inmutabilidad** (no muta la entrada)? (§15)
+3. ¿Cómo testearías un effect como `save$` (`{ dispatch: false }`, observa estado) y un `load$` disparado por `ROOT_EFFECTS_INIT`? (§9.4, §15)
+4. ¿Cómo testeas el **facade** verificando que `dispatch` produce los selectores correctos sin espiar `Store.dispatch`? (§8, §15)
+5. ¿Cómo aislarías `CartStorageService` al probar los effects para no depender de `localStorage` real? (§8, §15)
+6. ¿Qué pruebas E2E cubrirían el flujo crítico agregar → modificar cantidades → checkout y la persistencia tras F5? (§12, §14)
+
+### Escalabilidad y dependencias
+
+1. ¿Cómo escalarías a múltiples features de estado con lazy loading (`provideState`/`provideEffects` por ruta)? (§9.5, §16)
+2. ¿Cuándo introducirías un meta-reducer o `@ngrx/entity` y qué problema resolverían en este carrito? (§9)
+3. ¿Qué implica instalar NgRx 21 con `--legacy-peer-deps` sobre Angular 22 y qué riesgo aceptas? (§1, §2)
 
 ---
 
-## 18. Roadmap / pendientes
+## 18. Roadmap y deuda técnica
+
+### Hecho
 
 - [x] **Estado con NgRx (Redux)**: actions, reducer, selectors, effects.
 - [x] **Persistencia de sesión** del carrito en `localStorage` (sobrevive recargas).
-- [ ] Checkout real: acciones `Checkout Success/Failure` + manejo de error (hoy es *dummy*).
-- [ ] **Mini-carrito** desplegable al pasar el cursor por el ícono.
-- [ ] Reemplazar `ProductThumb` por imágenes reales (`image` en `ProductModel`).
-- [ ] Buscador y filtros (se removieron del header en esta etapa).
-- [ ] `rating`/`reviews` reales (hoy son de muestra deterministas, ver
-      [`utils/sample-rating.ts`](src/app/utils/sample-rating.ts)).
-- [ ] Migrar a NgRx alineado con Angular 22 cuando exista (quitar `--legacy-peer-deps`).
-```
+
+### Roadmap (features), por prioridad
+
+- **P0** — Checkout real: acciones `Checkout Success/Failure` + manejo de error (hoy es *dummy*).
+- **P1** — **Mini-carrito** desplegable al pasar el cursor por el ícono.
+- **P1** — Añadir campo `image` a `ProductModel` y reemplazar `ProductThumb` por imágenes reales
+  (el campo `image` **aún no existe** en el modelo).
+- **P2** — Buscador y filtros (se removieron del header en esta etapa).
+- **P2** — `rating`/`reviews` reales (hoy son de muestra deterministas, ver
+  [`utils/sample-rating.ts`](src/app/utils/sample-rating.ts)).
+
+### Deuda técnica conocida
+
+- **Sin linter:** no hay `npm run lint` configurado (ver §2). Considerar `ng add @angular/eslint`.
+- **`ProductModel` es `class`**, debería ser `interface` para alinearse con "formas de datos puras"
+  (§7).
+- **Cobertura de effects:** `save$` y `load$` no tienen tests; falta cubrir la rama SSR (§15).
+- **NgRx 21 + Angular 22 vía `--legacy-peer-deps`:** revisar en cada bump de Angular y migrar a una
+  versión de NgRx con peer `^22` cuando exista, para quitar el flag (ver §1).
+
+---
+
+## 19. Glosario rápido
+
+Términos que aparecen en el README, en una línea cada uno (pensado para quien llega de JR):
+
+- **Facade (fachada):** clase servicio que es la **única puerta de entrada** al store; la UI llama
+  métodos simples y no conoce NgRx por dentro. Aquí es `CartService` (§8).
+- **Flujo unidireccional:** los datos van en un solo sentido — la UI **despacha** una acción → el
+  reducer produce un estado nuevo → la UI lo lee. Nunca al revés (§9).
+- **Reducer puro:** función `(estado, acción) → estado nuevo` que con la misma entrada da la misma
+  salida y **no modifica nada externo**; devuelve objetos/arrays **nuevos** (§9.2).
+- **Selector memorizado (*memoized*):** guarda su último resultado y solo recalcula si cambian sus
+  entradas; evita recomputar `count`/`subtotal` en cada ciclo (§9.3).
+- **Effect (side effect):** lógica que reacciona a acciones o cambios de estado para hacer cosas
+  "externas" (escribir en `localStorage`), manteniendo el reducer puro (§9.4).
+- **`{ dispatch: false }`:** marca un effect que **no** devuelve una acción nueva (solo ejecuta un
+  side effect); sin este flag NgRx esperaría una acción y fallaría (§9.4).
+- **`ROOT_EFFECTS_INIT`:** acción que NgRx despacha **una vez** al arrancar los effects; la usamos
+  como "evento de inicio de app" para rehidratar el carrito (§9.4).
+- **Hidratar / rehidratar:** reconstruir el estado en memoria a partir de datos guardados (aquí,
+  leer el carrito desde `localStorage` al arrancar) (§14).
+- **SSR-safe:** código que no asume que existe el navegador; en render de servidor no hay
+  `localStorage`, así que se protege con `isPlatformBrowser` (§8, §14).
+- **`OnPush`:** estrategia de detección de cambios que solo revisa un componente cuando cambia una
+  referencia de input, emite un signal que lee, o el `async` pipe emite (§13).
+- **Smart / Dumb (container / presentational):** los componentes *smart* conocen el dominio e
+  inyectan servicios; los *dumb* solo reciben `input()` y emiten `output()` (§4, §10).
